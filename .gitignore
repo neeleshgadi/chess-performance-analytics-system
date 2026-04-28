@@ -89,3 +89,6 @@ prisma/migrations/
 # Temporary folders
 tmp/
 temp/
+# Stockfish binary (too large for GitHub)
+stockfish.exe
+*.exe
