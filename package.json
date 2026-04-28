@@ -1,0 +1,60 @@
+{
+  "name": "chess-performance-analytics",
+  "version": "1.0.0",
+  "description": "Chess Performance Analytics System - A comprehensive platform for analyzing Chess.com games using PGN data and Stockfish engine",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm run dev --workspace=@chess-analytics/frontend",
+    "dev:backend": "npm run dev --workspace=@chess-analytics/backend",
+    "build": "npm run build --workspaces",
+    "build:frontend": "npm run build --workspace=@chess-analytics/frontend",
+    "build:backend": "npm run build --workspace=@chess-analytics/backend",
+    "test": "npm run test --workspaces",
+    "test:frontend": "npm run test --workspace=@chess-analytics/frontend",
+    "test:backend": "npm run test --workspace=@chess-analytics/backend",
+    "lint": "npm run lint --workspaces",
+    "lint:fix": "npm run lint:fix --workspaces",
+    "type-check": "npm run type-check --workspaces",
+    "clean": "npm run clean --workspaces && rm -rf node_modules",
+    "install:all": "npm install",
+    "docker:dev": "docker-compose -f docker-compose.dev.yml up -d",
+    "docker:down": "docker-compose -f docker-compose.dev.yml down"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.54.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-prettier": "^5.0.1",
+    "prettier": "^3.1.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/chess-performance-analytics.git"
+  },
+  "keywords": [
+    "chess",
+    "analytics",
+    "stockfish",
+    "pgn",
+    "performance",
+    "chess.com",
+    "typescript",
+    "react",
+    "node.js"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

@@ -1,0 +1,202 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-main: #ffffff;
+    --text-main: #020617; /* Deep Ink Blue */
+    --text-muted: #475569; /* Slate-600 */
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(0, 0, 0, 0.1);
+    --card-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.12), 0 0 20px -5px rgba(0, 0, 0, 0.05);
+    --grid-opacity: 0.03;
+    --accent-glow: rgba(99, 102, 241, 0.04);
+  }
+
+  .dark {
+    --bg-main: #020617;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --glass-bg: rgba(15, 23, 42, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --grid-opacity: 0.02;
+    --accent-glow: rgba(139, 92, 246, 0.15);
+  }
+
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply antialiased selection:bg-primary-500/30 selection:text-white transition-colors duration-500;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    background-image: 
+      radial-gradient(at 0% 0%, var(--accent-glow) 15%, transparent 60%),
+      radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 15%, transparent 60%),
+      radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.05) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight;
+    color: var(--text-main);
+  }
+
+  * {
+    border-color: var(--glass-border);
+  }
+}
+
+@layer components {
+  .glass-card {
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--card-shadow);
+    @apply backdrop-blur-sm rounded-2xl transition-all duration-300;
+  }
+
+  .glass-card-hover {
+    @apply hover:shadow-xl hover:-translate-y-1;
+    background-color: color-mix(in srgb, var(--glass-bg), transparent 10%);
+    border-color: color-mix(in srgb, var(--glass-border), black 5%);
+  }
+
+  .glass-header {
+    background-color: color-mix(in srgb, var(--bg-main), transparent 10%);
+    border-bottom: 1px solid var(--glass-border);
+    @apply sticky top-0 z-50 backdrop-blur-md;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center rounded-xl text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-95;
+    ring-offset-color: var(--bg-main);
+  }
+
+  .btn-primary {
+    @apply btn bg-gradient-to-br from-primary-600 to-primary-700 text-white shadow-lg shadow-primary-500/20 hover:from-primary-500 hover:to-primary-600 hover:shadow-primary-500/40 hover:-translate-y-0.5;
+  }
+
+  .btn-secondary {
+    @apply btn border border-transparent transition-all;
+    background-color: color-mix(in srgb, var(--text-main), transparent 94%);
+    color: var(--text-main);
+  }
+  
+  .btn-secondary:hover {
+    background-color: color-mix(in srgb, var(--text-main), transparent 90%);
+    @apply -translate-y-0.5 shadow-sm;
+  }
+
+  .btn-outline {
+    @apply btn border transition-all;
+    border-color: var(--glass-border);
+    background-color: transparent;
+    color: var(--text-main);
+  }
+  
+  .btn-outline:hover {
+    background-color: color-mix(in srgb, var(--text-main), transparent 97%);
+    border-color: color-mix(in srgb, var(--text-main), transparent 85%);
+    @apply -translate-y-0.5 shadow-sm;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent transition-all;
+    color: var(--text-muted);
+  }
+  
+  .btn-ghost:hover {
+    background-color: color-mix(in srgb, var(--text-main), transparent 97%);
+    color: var(--text-main);
+  }
+
+  .input {
+    @apply flex h-11 w-full rounded-xl border px-4 py-3 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:border-primary-500/50 disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: color-mix(in srgb, var(--bg-main), black 2%);
+    border-color: var(--glass-border);
+    color: var(--text-main);
+  }
+
+  .dark .input {
+    background-color: color-mix(in srgb, var(--bg-main), white 5%);
+  }
+
+  .card {
+    @apply glass-card p-8;
+  }
+
+  .chess-board-container {
+    @apply relative rounded-2xl overflow-hidden border-2 shadow-2xl transition-all duration-500;
+    border-color: color-mix(in srgb, var(--glass-border), black 10%);
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider backdrop-blur-md shadow-sm;
+    background-color: color-mix(in srgb, var(--text-main), transparent 95%);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+  }
+
+  .stats-value {
+    @apply text-5xl font-black tracking-tighter;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .stats-label {
+    @apply text-[10px] font-black uppercase tracking-[0.2em] mb-2;
+    color: var(--text-muted);
+  }
+}
+
+@layer utilities {
+  .text-main { color: var(--text-main); }
+  .text-muted { color: var(--text-muted); }
+  
+  .bg-main { background-color: var(--bg-main); }
+  .bg-glass { background-color: var(--glass-bg); }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-lg;
+    background-color: color-mix(in srgb, var(--text-main), transparent 94%);
+  }
+
+  .bg-grid {
+    background-size: 40px 40px;
+    background-image: 
+      linear-gradient(to right, color-mix(in srgb, var(--text-main), transparent 97%) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--text-main), transparent 97%) 1px, transparent 1px);
+  }
+
+  @keyframes mesh-drift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .animate-mesh {
+    background-size: 200% 200%;
+    animation: mesh-drift 15s ease infinite;
+  }
+
+  .glow-ring {
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3), inset 0 0 10px rgba(99, 102, 241, 0.2);
+  }
+
+  .glow-ring-gold {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.4), inset 0 0 10px rgba(245, 158, 11, 0.2);
+  }
+
+  .text-glow-primary {
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+  }
+}

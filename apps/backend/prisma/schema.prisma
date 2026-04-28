@@ -1,0 +1,156 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  games      Game[]
+  statistics PlayerStatistics[]
+
+  @@map("users")
+}
+
+model Game {
+  id          String      @id @default(cuid())
+  chesscomId  String      @unique
+  userId      String
+  white       String
+  black       String
+  whiteRating Int?
+  blackRating Int?
+  result      GameResult
+  timeControl String
+  date        DateTime
+  pgn         String      @db.Text
+  status      AnalysisStatus @default(PENDING)
+  accuracy    Float?
+  isStatsProcessed Boolean @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // Relations
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moves       MoveAnalysis[]
+
+  @@map("games")
+  @@index([userId])
+  @@index([date])
+  @@index([timeControl])
+  @@index([status])
+  // Performance indexes for common query patterns
+  @@index([userId, date(sort: Desc)])
+  @@index([userId, timeControl])
+  @@index([userId, status])
+  @@index([date(sort: Desc), status])
+  @@index([timeControl, date(sort: Desc)])
+  // Analytical indexes (5.3.2)
+  @@index([userId, status, date(sort: Desc)])
+  @@index([userId, timeControl, date(sort: Desc)])
+}
+
+model MoveAnalysis {
+  id                String            @id @default(cuid())
+  gameId            String
+  moveNumber        Int
+  color             PieceColor
+  move              String
+  fen               String
+  evaluationBefore  Float?
+  evaluationAfter   Float?
+  centipawnLoss     Float?
+  classification    MoveClassification?
+  engineDepth       Int?
+  analysisTime      Int?
+  createdAt         DateTime          @default(now())
+
+  // Relations
+  game              Game              @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@map("move_analyses")
+  @@index([gameId])
+  @@index([classification])
+  // Performance indexes for analysis queries
+  @@index([gameId, moveNumber])
+  @@index([gameId, color])
+  @@index([gameId, classification])
+  @@index([classification, centipawnLoss])
+  // Analytical covering index (5.3.2)
+  @@index([gameId, centipawnLoss, classification])
+}
+
+model PlayerStatistics {
+  id                    String      @id @default(cuid())
+  userId                String
+  timeControl           String
+  totalGames            Int         @default(0)
+  averageAccuracy       Float?
+  averageCentipawnLoss  Float?
+  brilliantRate         Float?
+  greatRate             Float?
+  bestRate              Float?
+  bookRate              Float?
+  missRate              Float?
+  excellentRate         Float?
+  goodRate              Float?
+  inaccuracyRate        Float?
+  mistakeRate           Float?
+  blunderRate           Float?
+  winRate               Float?
+  lastUpdated           DateTime    @updatedAt
+  createdAt             DateTime    @default(now())
+
+  // Relations
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("player_statistics")
+  @@unique([userId, timeControl])
+  @@index([userId])
+  // Performance indexes for statistics queries
+  @@index([userId, lastUpdated(sort: Desc)])
+  @@index([timeControl, averageAccuracy(sort: Desc)])
+}
+
+enum GameResult {
+  WHITE_WIN
+  BLACK_WIN
+  DRAW
+}
+
+enum AnalysisStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum PieceColor {
+  WHITE
+  BLACK
+}
+
+enum MoveClassification {
+  BRILLIANT
+  GREAT
+  BEST
+  BOOK
+  EXCELLENT
+  GOOD
+  INACCURACY
+  MISTAKE
+  MISS
+  BLUNDER
+}

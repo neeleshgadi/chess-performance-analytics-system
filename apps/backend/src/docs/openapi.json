@@ -1,0 +1,320 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Chess Performance Analytics API",
+    "description": "API for analyzing Chess.com games using Stockfish engine evaluation",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "/api", "description": "API base path" }],
+  "tags": [
+    {
+      "name": "Users",
+      "description": "User management and analysis initiation"
+    },
+    { "name": "Games", "description": "Game analysis retrieval" },
+    { "name": "Stats", "description": "Player performance statistics" },
+    { "name": "System", "description": "Health, metrics, and documentation" }
+  ],
+  "paths": {
+    "/users/analyze": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "Initiate analysis for a Chess.com username",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username"],
+                "properties": {
+                  "username": { "type": "string", "example": "magnuscarlsen" },
+                  "timeControls": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "maxGames": { "type": "integer", "default": 100 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Analysis job queued" },
+          "400": { "description": "Invalid input" }
+        }
+      }
+    },
+    "/users/{userId}/status": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Check analysis progress",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Analysis status" },
+          "404": { "description": "User not found" }
+        }
+      }
+    },
+    "/users/{userId}/games": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Retrieve analyzed games for a user",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "default": 20 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "List of analyzed games" },
+          "404": { "description": "User not found" }
+        }
+      }
+    },
+    "/games/{gameId}": {
+      "get": {
+        "tags": ["Games"],
+        "summary": "Retrieve game analysis",
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Game analysis" },
+          "404": { "description": "Game not found" }
+        }
+      }
+    },
+    "/games/{gameId}/moves": {
+      "get": {
+        "tags": ["Games"],
+        "summary": "Get move-by-move analysis",
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Move-by-move analysis" },
+          "404": { "description": "Game not found" }
+        }
+      }
+    },
+    "/games/batch-analyze": {
+      "post": {
+        "tags": ["Games"],
+        "summary": "Queue multiple games for analysis",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["gameIds"],
+                "properties": {
+                  "gameIds": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Batch analysis queued" },
+          "400": { "description": "Invalid input" }
+        }
+      }
+    },
+    "/stats/{userId}/summary": {
+      "get": {
+        "tags": ["Stats"],
+        "summary": "Overall performance statistics",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Performance summary" },
+          "404": { "description": "User not found" }
+        }
+      }
+    },
+    "/stats/{userId}/trends": {
+      "get": {
+        "tags": ["Stats"],
+        "summary": "Performance trends over time",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          { "name": "period", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Performance trends" },
+          "404": { "description": "User not found" }
+        }
+      }
+    },
+    "/stats/{userId}/openings": {
+      "get": {
+        "tags": ["Stats"],
+        "summary": "Performance by opening",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Opening performance statistics" },
+          "404": { "description": "User not found" }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "System health check",
+        "responses": {
+          "200": {
+            "description": "System is healthy or degraded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["ok", "degraded", "error"]
+                    },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "version": { "type": "string" },
+                    "uptime": { "type": "number" },
+                    "checks": {
+                      "type": "object",
+                      "properties": {
+                        "database": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": ["ok", "error"]
+                            },
+                            "latencyMs": { "type": "number" }
+                          }
+                        },
+                        "redis": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": ["ok", "error"]
+                            },
+                            "latencyMs": { "type": "number" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": { "description": "System is in error state" }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "tags": ["System"],
+        "summary": "System performance metrics",
+        "responses": {
+          "200": {
+            "description": "Current system metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "process": {
+                      "type": "object",
+                      "properties": {
+                        "memoryMB": { "type": "object" },
+                        "uptime": { "type": "number" },
+                        "nodeVersion": { "type": "string" },
+                        "platform": { "type": "string" }
+                      }
+                    },
+                    "application": {
+                      "type": "object",
+                      "properties": {
+                        "totalRequests": { "type": "integer" },
+                        "totalErrors": { "type": "integer" },
+                        "averageResponseTimeMs": { "type": "number" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/docs": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Raw OpenAPI JSON specification",
+        "responses": { "200": { "description": "OpenAPI 3.0 specification" } }
+      }
+    },
+    "/docs/ui": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Swagger UI documentation page",
+        "responses": {
+          "200": {
+            "description": "HTML page with Swagger UI",
+            "content": { "text/html": {} }
+          }
+        }
+      }
+    }
+  }
+}

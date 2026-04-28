@@ -1,0 +1,8 @@
+{
+  "error": "Failed to initialize Stockfish engine after 3 attempts: abort(RangeError: WebAssembly.instantiate(): Out of memory: Cannot allocate Wasm memory for new instance). Build with -s ASSERTIONS=1 for more info.",
+  "gameId": "cmmw26itq001aip8fubhjurzv",
+  "level": "error",
+  "message": "Game analysis failed",
+  "service": "chess-analytics-backend",
+  "timestamp": "2026-03-18T13:12:30.146Z"
+}
